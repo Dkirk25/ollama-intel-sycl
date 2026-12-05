@@ -10,7 +10,7 @@ Tested on an **Intel Arc Pro B70 (Battlemage G31)** under **Unraid** (kernel 6.1
 
 | Component | Version | Build arg |
 |---|---|---|
-| Ollama | 0.40.17 | `OLLAMA_VERSION` |
+| Ollama | 0.40.21 | `OLLAMA_VERSION` |
 | Intel oneAPI DPC++ compiler + MKL | 2026.2 | `ONEAPI_VERSION` |
 | oneDNN | 2026.1 | `DNNL_VERSION` |
 | Intel compute-runtime | 26.40.40196.8 | `COMPUTE_RUNTIME_VERSION` |
@@ -42,7 +42,7 @@ The same models on the previous build (oneAPI 2025.2) ran at 1,300 / 1,093 / 2,3
 A prebuilt image is published to GitHub Container Registry:
 
 ```bash
-docker pull ghcr.io/dkirk25/ollama-intel-sycl:0.40.17
+docker pull ghcr.io/dkirk25/ollama-intel-sycl:0.40.21
 ```
 
 `latest` points to the newest release.
@@ -52,19 +52,19 @@ docker pull ghcr.io/dkirk25/ollama-intel-sycl:0.40.17
 To build it yourself:
 
 ```bash
-docker build -t ollama-intel-sycl:0.40.17 .
+docker build -t ollama-intel-sycl:0.40.21 .
 ```
 
 The build compiles the SYCL backend with Intel's `icpx`, and each compile job uses about 2 GB of RAM. `BUILD_JOBS` defaults to 8 so the build fits in a 16 GB Docker VM. Raise it if you have more memory:
 
 ```bash
-docker build --build-arg BUILD_JOBS=16 -t ollama-intel-sycl:0.40.17 .
+docker build --build-arg BUILD_JOBS=16 -t ollama-intel-sycl:0.40.21 .
 ```
 
 To move a built image to another host without a registry:
 
 ```bash
-docker save ollama-intel-sycl:0.40.17 | ssh user@host docker load
+docker save ollama-intel-sycl:0.40.21 | ssh user@host docker load
 ```
 
 ## Run
@@ -77,14 +77,14 @@ docker run -d --name ollama-intel-sycl \
   -v /path/to/ollama/cache:/root/.cache \
   -e OLLAMA_FLASH_ATTENTION=true \
   -e OLLAMA_KV_CACHE_TYPE=q8_0 \
-  ghcr.io/dkirk25/ollama-intel-sycl:0.40.17
+  ghcr.io/dkirk25/ollama-intel-sycl:0.40.21
 ```
 
 Mount `/root/.cache` to a persistent folder. The Intel driver saves compiled GPU kernels there. With the folder persisted, only the **first** load of each model takes about 60 s while kernels compile, and later loads take a few seconds.
 
 ### Unraid
 
-1. Add a container with **Repository** set to `ghcr.io/dkirk25/ollama-intel-sycl:0.40.17`. Unraid then shows **up-to-date** or **update ready** for it.
+1. Add a container with **Repository** set to `ghcr.io/dkirk25/ollama-intel-sycl:0.40.21`. Unraid then shows **up-to-date** or **update ready** for it.
 2. Set **Extra Parameters** to `--device=/dev/dri/renderD128 --group-add 18`.
 3. Add path mappings for `/root/.ollama` (models) and `/root/.cache` (kernel cache).
 4. Add the environment variables from the table below.
